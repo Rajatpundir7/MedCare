@@ -4,12 +4,6 @@ import com.medcare.dto.MedicineDTO;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
-/**
- * Thin wrapper around SimpMessagingTemplate so controllers don't need to
- * know STOMP destination names directly. Every event is a small JSON
- * envelope: { "type": "...", "medicine": {...} } so the frontend can
- * dispatch on `type` and patch the DOM instead of re-fetching everything.
- */
 @Service
 public class RealtimeService {
 
@@ -36,8 +30,7 @@ public class RealtimeService {
         send("STOCK_CHANGED", medicine);
     }
 
-    /** Notify a specific patient (by user id) that one of their orders changed status. */
-    public void orderStatusChanged(Long userId, Long orderId, String status) {
+   public void orderStatusChanged(Long userId, Long orderId, String status) {
         messagingTemplate.convertAndSend("/topic/orders/" + userId,
                 new OrderEvent(orderId, status));
     }
@@ -54,7 +47,6 @@ public class RealtimeService {
                 new Event(type, medicine.getId(), medicine));
     }
 
-    /** Simple broadcast envelope. */
     public static class Event {
         public String type;
         public Long medicineId;
